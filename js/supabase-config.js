@@ -1,31 +1,13 @@
-/*
- * S3 Prints - Supabase Configuration
- * Fill in your project URL and anon key from:
- * Supabase Dashboard > Project Settings > API
+/* S3 Prints — Supabase Configuration */
+
+var SUPABASE_URL = 'https://afjqtzupqkrgbrvsxifp.supabase.co';
+var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmanF0enVwcWtyZ2JydnN4aWZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNDM2NTgsImV4cCI6MjExMzgxOTY1OH0.mDnwwCIFrxCXCNosMFyoJutS1PlIST80kvC-JVwnW2Y';
+
+/**
+ * Save enquiry to Supabase enquiries table
+ * Called from main.js after form submit
  */
-
-var SUPABASE_URL = 'YOUR_SUPABASE_URL';   // e.g. https://abcxyz.supabase.co
-var SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
-
-/*
- * Save enquiry to Supabase
- * Called after successful Formspree submission
- */
-function saveEnquiryToSupabase(formData) {
-  if (SUPABASE_URL === 'YOUR_SUPABASE_URL') return; // Not configured yet
-
-  var payload = {
-    name:          formData.get('name')          || '',
-    email:         formData.get('_replyto')       || '',
-    phone:         formData.get('phone')          || '',
-    company:       formData.get('company')        || '',
-    product:       formData.get('product')        || '',
-    quantity:      formData.get('quantity')       || '',
-    required_date: formData.get('required_date')  || '',
-    message:       formData.get('message')        || '',
-    status:        'new'
-  };
-
+function saveEnquiryToSupabase(data) {
   fetch(SUPABASE_URL + '/rest/v1/enquiries', {
     method: 'POST',
     headers: {
@@ -34,8 +16,12 @@ function saveEnquiryToSupabase(formData) {
       'Authorization': 'Bearer ' + SUPABASE_KEY,
       'Prefer':        'return=minimal'
     },
-    body: JSON.stringify(payload)
-  }).catch(function(err) {
+    body: JSON.stringify(data)
+  })
+  .then(function(res) {
+    if (!res.ok) res.text().then(function(t){ console.warn('Supabase error:', t); });
+  })
+  .catch(function(err) {
     console.warn('Supabase save failed:', err);
   });
 }

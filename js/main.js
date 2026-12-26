@@ -185,6 +185,20 @@
           form.reset();
           var s = document.getElementById('form-success');
           if (s) s.style.display = 'block';
+          // Save to Supabase
+          if (typeof saveEnquiryToSupabase === 'function') {
+            saveEnquiryToSupabase({
+              name:          new FormData(form).get('name')          || '',
+              email:         new FormData(form).get('_replyto')       || '',
+              phone:         new FormData(form).get('phone')          || '',
+              company:       new FormData(form).get('company')        || '',
+              product:       new FormData(form).get('product')        || '',
+              quantity:      new FormData(form).get('quantity')       || '',
+              required_date: new FormData(form).get('required_date')  || '',
+              message:       new FormData(form).get('message')        || '',
+              status:        'new'
+            });
+          }
         } else {
           alert('Something went wrong. Email bisht.ssprint@gmail.com');
         }
