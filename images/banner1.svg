@@ -1,0 +1,14 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e63946"/>
+      <stop offset="100%" style="stop-color:#c1121f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#g1)" opacity="0.15"/>
+  <!-- Hang tag shape -->
+  <rect x="500" y="80" width="220" height="300" rx="12" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+  <circle cx="610" cy="105" r="14" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+  <text x="610" y="200" font-family="Arial" font-size="28" font-weight="bold" fill="rgba(255,255,255,0.3)" text-anchor="middle">BRAND</text>
+  <text x="610" y="235" font-family="Arial" font-size="14" fill="rgba(255,255,255,0.2)" text-anchor="middle">HANG TAG</text>
+</svg>

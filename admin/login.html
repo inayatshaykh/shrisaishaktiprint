@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login | Shri Sai Shakti Print</title>
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="mark"><span>SS</span></div>
+      <h1>Admin Panel</h1>
+      <p>Shri Sai Shakti Print</p>
+    </div>
+    <div class="login-error" id="login-error">Invalid email or password.</div>
+    <form id="login-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="admin@shrisaishaktiprint.in" required autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:0.7rem;font-size:0.95rem;margin-top:0.5rem;">Sign In</button>
+    </form>
+    <p style="text-align:center;margin-top:1.2rem;font-size:0.78rem;color:#94a3b8;">
+      Default: admin@shrisaishaktiprint.in / admin123
+    </p>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script>
+  // Force-reset old schema data on login page load
+  (function() {
+    try {
+      var raw = localStorage.getItem('sssp_data');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        // Old schema had carousel items with 'heading' field
+        if (parsed.carousel && parsed.carousel[0] && parsed.carousel[0].heading !== undefined) {
+          localStorage.removeItem('sssp_data');
+        }
+      }
+    } catch(e) { localStorage.removeItem('sssp_data'); }
+  })();
+
+  // Check already logged in
+  if (sessionStorage.getItem('sssp_admin')) {
+    window.location.href = 'index.html';
+  }
+
+  document.getElementById('login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const password = document.getElementById('password').value;
+    const errEl = document.getElementById('login-error');
+
+    const data = dbLoad();
+    const user = data.users.find(u => u.email.toLowerCase() === email && u.active);
+
+    // Simple password check — in production use a real backend
+    const ADMIN_PASS = localStorage.getItem('sssp_admin_pass') || 'admin123';
+
+    if (user && password === ADMIN_PASS) {
+      sessionStorage.setItem('sssp_admin', JSON.stringify({ id: user.id, name: user.name, email: user.email, role: user.role }));
+      window.location.href = 'index.html';
+    } else {
+      errEl.style.display = 'block';
+      errEl.textContent = 'Invalid email or password.';
+    }
+  });
+</script>
+</body>
+</html>

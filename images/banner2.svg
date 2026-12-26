@@ -1,0 +1,6 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480">
+  <rect x="480" y="60" width="260" height="180" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+  <rect x="480" y="260" width="260" height="180" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+  <text x="610" y="160" font-family="Arial" font-size="16" fill="rgba(255,255,255,0.25)" text-anchor="middle">PRINTED BOX</text>
+  <text x="610" y="355" font-family="Arial" font-size="16" fill="rgba(255,255,255,0.25)" text-anchor="middle">TISSUE PAPER</text>
+</svg>
