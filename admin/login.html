@@ -3,74 +3,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Login | Shri Sai Shakti Print</title>
+  <title>Admin Login | S3 Prints</title>
   <link rel="stylesheet" href="css/admin.css" />
 </head>
 <body>
 <div class="login-wrap">
   <div class="login-card">
     <div class="login-logo">
-      <div class="mark"><span>SS</span></div>
+      <div class="mark"><span>S3</span></div>
       <h1>Admin Panel</h1>
-      <p>Shri Sai Shakti Print</p>
+      <p>S3 Prints</p>
     </div>
-    <div class="login-error" id="login-error">Invalid email or password.</div>
+    <div class="login-error" id="login-error"></div>
     <form id="login-form">
       <div class="form-group">
         <label for="email">Email</label>
-        <input type="email" id="email" placeholder="admin@shrisaishaktiprint.in" required autocomplete="username" />
+        <input type="email" id="email" placeholder="admin@s3prints.in" required autocomplete="username" />
       </div>
       <div class="form-group">
         <label for="password">Password</label>
         <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password" />
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;padding:0.7rem;font-size:0.95rem;margin-top:0.5rem;">Sign In</button>
+      <button type="submit" class="btn btn-primary" id="login-btn" style="width:100%;padding:0.7rem;font-size:0.95rem;margin-top:0.5rem;">Sign In</button>
     </form>
-    <p style="text-align:center;margin-top:1.2rem;font-size:0.78rem;color:#94a3b8;">
-      Default: admin@shrisaishaktiprint.in / admin123
-    </p>
   </div>
 </div>
-<script src="js/data.js"></script>
-<script>
-  // Force-reset old schema data on login page load
-  (function() {
-    try {
-      var raw = localStorage.getItem('sssp_data');
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        // Old schema had carousel items with 'heading' field
-        if (parsed.carousel && parsed.carousel[0] && parsed.carousel[0].heading !== undefined) {
-          localStorage.removeItem('sssp_data');
-        }
-      }
-    } catch(e) { localStorage.removeItem('sssp_data'); }
-  })();
 
-  // Check already logged in
+<script>
+  var SB_URL = 'https://afjqtzupqkrgbrvsxifp.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmanF0enVwcWtyZ2JydnN4aWZwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNDM2NTgsImV4cCI6MjExMzgxOTY1OH0.mDnwwCIFrxCXCNosMFyoJutS1PlIST80kvC-JVwnW2Y';
+
+  /* Already logged in? */
   if (sessionStorage.getItem('sssp_admin')) {
     window.location.href = 'index.html';
   }
 
   document.getElementById('login-form').addEventListener('submit', function(e) {
     e.preventDefault();
-    const email = document.getElementById('email').value.trim().toLowerCase();
-    const password = document.getElementById('password').value;
-    const errEl = document.getElementById('login-error');
+    var email    = document.getElementById('email').value.trim().toLowerCase();
+    var password = document.getElementById('password').value;
+    var errEl    = document.getElementById('login-error');
+    var btn      = document.getElementById('login-btn');
 
-    const data = dbLoad();
-    const user = data.users.find(u => u.email.toLowerCase() === email && u.active);
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
 
-    // Simple password check — in production use a real backend
-    const ADMIN_PASS = localStorage.getItem('sssp_admin_pass') || 'admin123';
+    /* Query admin_users table */
+    fetch(SB_URL + '/rest/v1/admin_users?email=eq.' + encodeURIComponent(email) + '&active=eq.true&select=*', {
+      headers: {
+        'apikey':        SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type':  'application/json'
+      }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(users) {
+      var user = users && users[0];
+      if (!user || user.password !== password) {
+        errEl.textContent = 'Invalid email or password.';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+        return;
+      }
+      /* Store session */
+      var session = { id: user.id, name: user.name, email: user.email, role: user.role };
+      sessionStorage.setItem('sssp_admin', JSON.stringify(session));
 
-    if (user && password === ADMIN_PASS) {
-      sessionStorage.setItem('sssp_admin', JSON.stringify({ id: user.id, name: user.name, email: user.email, role: user.role }));
+      /* Log login time */
+      fetch(SB_URL + '/rest/v1/admin_users?id=eq.' + user.id, {
+        method: 'PATCH',
+        headers: {
+          'apikey':        SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type':  'application/json',
+          'Prefer':        'return=minimal'
+        },
+        body: JSON.stringify({ last_login: new Date().toISOString() })
+      });
+
       window.location.href = 'index.html';
-    } else {
+    })
+    .catch(function(err) {
+      errEl.textContent = 'Connection error. Check your internet.';
       errEl.style.display = 'block';
-      errEl.textContent = 'Invalid email or password.';
-    }
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+    });
   });
 </script>
 </body>
